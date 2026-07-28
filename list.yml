@@ -1,0 +1,30 @@
+- hosts: localhost
+  gather_facts: no
+  
+  tasks:
+
+    - name: Listando os tenants de desenvolvimento e homologação!
+      shell: curl -X GET \
+        https://master.api.openshift-dh.example.com/admin/api/accounts.xml \
+        -d "access_token={{ apiman_token_devhml }}" \
+        -d "state=approved" \
+        -d "page=1" \
+        -d "per_page=500" | xmllint --format - | grep admin_domain | awk -F '>' '{print $2}' | awk -F '<' '{print $1}'
+      register: tntdevhml
+
+    - name: Listando os tenants de produção!
+      shell: curl -X GET \
+        https://master.api.openshift-pr.example.com/admin/api/accounts.xml \
+        -d "access_token={{ apiman_token_prd }}" \
+        -d "state=approved" \
+        -d "page=1" \
+        -d "per_page=500" | xmllint --format - | grep admin_domain | awk -F '>' '{print $2}' | awk -F '<' '{print $1}'
+      register: tntprd
+
+    - name: Tenants do ambiente de desenvolvimento e homologação
+      debug:
+        var: tntdevhml.stdout_lines
+
+    - name: Tenants do ambiente de produção
+      debug:
+        var: tntprd.stdout_lines
